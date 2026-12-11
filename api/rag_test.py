@@ -33,7 +33,7 @@ class handler(BaseHTTPRequestHandler):
                 include=["embeddings"]
             )
 
-            if not sample["embeddings"] or len(sample["embeddings"]) == 0:
+            if sample["embeddings"] is None or len(sample["embeddings"]) == 0:
                 raise RuntimeError("No embeddings found in collection")
 
             query_embedding = sample["embeddings"][0].tolist()
