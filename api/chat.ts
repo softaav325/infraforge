@@ -4,10 +4,10 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 const MODEL = process.env.OPENROUTER_MODEL || 'openrouter/free';
 
 const NO_ANSWER =
-  'В Kubernetes-документации недостаточно информации, чтобы ответить на этот вопрос.';
+  'The Kubernetes documentation does not contain enough information to answer this question.';
 
 const OFF_TOPIC =
-  'Я специализируюсь на Kubernetes. Спросите меня про Pod, Deployment или NetworkPolicy. На остальные вопросы мой kubelet отвечает: «Я не для этого запускался». 😄';
+  'I specialize in Kubernetes. Ask me about Pod, Deployment, or NetworkPolicy. For other questions, my kubelet responds: “That’s not what I was launched for.” 😄';
 
 const MAX_DISTANCE = Number(
   process.env.RAG_MAX_DISTANCE || 0.40

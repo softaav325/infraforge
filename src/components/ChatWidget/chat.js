@@ -19,12 +19,10 @@ export const initChat = () => {
 
     widgetButton.addEventListener('click', toggleChat);
     
-    // Проверяем наличие кнопки закрытия перед добавлением обработчика
     if (closeButton) {
         closeButton.addEventListener('click', toggleChat);
     }
 
-    // Render message to the UI
     const addMessage = (text, sender) => {
         const messageDiv = document.createElement('div');
         messageDiv.className = `message ${sender}`;
