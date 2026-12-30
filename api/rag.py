@@ -31,13 +31,26 @@ CHUNKS_PATH = Path(
     )
 )
 
-EMBEDDING_MODEL = "alibaba/qwen3-embedding-0.6b"
-EMBEDDING_URL = "https://ai-gateway.vercel.sh/v1/embeddings"
+EMBEDDING_MODEL = "@cf/qwen/qwen3-embedding-0.6b"
 
-QUERY_PREFIX = (
-    "Instruct: Given a Kubernetes documentation search query, "
-    "retrieve relevant passages that answer the query.\n"
-    "Query: "
+CLOUDFLARE_ACCOUNT_ID = os.environ.get(
+    "CLOUDFLARE_ACCOUNT_ID",
+    ""
+).strip()
+
+CLOUDFLARE_API_TOKEN = os.environ.get(
+    "CLOUDFLARE_API_TOKEN",
+    ""
+).strip()
+
+EMBEDDING_URL = (
+    "https://api.cloudflare.com/client/v4/accounts/"
+    f"{CLOUDFLARE_ACCOUNT_ID}/ai/run/{EMBEDDING_MODEL}"
+)
+
+QUERY_INSTRUCTION = (
+    "Given a Kubernetes documentation search query, "
+    "retrieve relevant passages that answer the query."
 )
 
 EXPECTED_DIM = 1024
@@ -119,7 +132,7 @@ def load_database():
                     f"Missing text at line {line_number}"
                 )
 
-            # Normalize the field for the RAG API.
+            # Normalize field for RAG API.
             item["content"] = text
 
             chunks.append(item)
@@ -135,30 +148,31 @@ def load_database():
 
 
 # ============================================================
-# QUERY EMBEDDING
+# QUERY EMBEDDING — CLOUDFLARE WORKERS AI
 # ============================================================
 
 def create_query_embedding(query):
 
-    api_key = os.environ.get("AI_GATEWAY_API_KEY")
-
-    if not api_key:
+    if not CLOUDFLARE_ACCOUNT_ID:
         raise RuntimeError(
-            "AI_GATEWAY_API_KEY is not configured"
+            "CLOUDFLARE_ACCOUNT_ID is not configured"
+        )
+
+    if not CLOUDFLARE_API_TOKEN:
+        raise RuntimeError(
+            "CLOUDFLARE_API_TOKEN is not configured"
         )
 
     payload = {
-        "model": EMBEDDING_MODEL,
-        "input": [
-            QUERY_PREFIX + query
-        ]
+        "queries": [query],
+        "instruction": QUERY_INSTRUCTION
     }
 
     request = urllib.request.Request(
         EMBEDDING_URL,
         data=json.dumps(payload).encode("utf-8"),
         headers={
-            "Authorization": f"Bearer {api_key}",
+            "Authorization": f"Bearer {CLOUDFLARE_API_TOKEN}",
             "Content-Type": "application/json"
         },
         method="POST"
@@ -182,30 +196,61 @@ def create_query_embedding(query):
         )
 
         raise RuntimeError(
-            f"Embedding API error {exc.code}: {details}"
+            f"Cloudflare Embedding API error "
+            f"{exc.code}: {details}"
         )
 
     except urllib.error.URLError as exc:
 
         raise RuntimeError(
-            f"Embedding connection error: {exc.reason}"
+            f"Cloudflare Embedding connection error: "
+            f"{exc.reason}"
         )
 
-    data = result.get("data")
+    except json.JSONDecodeError as exc:
 
-    if not data or not data[0].get("embedding"):
         raise RuntimeError(
-            "Embedding API returned an empty vector"
+            f"Invalid JSON from Cloudflare: {exc}"
+        )
+
+    if not isinstance(result, dict):
+        raise RuntimeError(
+            "Invalid Cloudflare API response"
+        )
+
+    if result.get("success") is False:
+        raise RuntimeError(
+            "Cloudflare API returned errors: "
+            + json.dumps(
+                result.get("errors", []),
+                ensure_ascii=False
+            )
+        )
+
+    result_data = result.get("result")
+
+    if not isinstance(result_data, dict):
+        raise RuntimeError(
+            "Cloudflare response missing result object: "
+            + json.dumps(result, ensure_ascii=False)[:1500]
+        )
+
+    data = result_data.get("data")
+
+    if not isinstance(data, list) or not data:
+        raise RuntimeError(
+            "Cloudflare returned empty embedding data"
         )
 
     embedding = np.asarray(
-        data[0]["embedding"],
+        data[0],
         dtype=np.float32
     )
 
     if embedding.shape != (EXPECTED_DIM,):
         raise RuntimeError(
-            f"Invalid query embedding dimension: {embedding.shape}"
+            f"Invalid query embedding dimension: "
+            f"{embedding.shape}; expected ({EXPECTED_DIM},)"
         )
 
     if not np.all(np.isfinite(embedding)):
@@ -323,7 +368,7 @@ class handler(BaseHTTPRequestHandler):
                 {
                     "status": "ok",
                     "embedding_model": EMBEDDING_MODEL,
-                    "query_embedding_provider": "vercel_ai_gateway",
+                    "query_embedding_provider": "cloudflare_workers_ai",
                     "dimensions": EXPECTED_DIM,
                     "count": len(chunks),
                     "vectors_shape": list(vectors.shape),
@@ -405,7 +450,7 @@ class handler(BaseHTTPRequestHandler):
                 {
                     "status": "ok",
                     "embedding_model": EMBEDDING_MODEL,
-                    "query_embedding_provider": "vercel_ai_gateway",
+                    "query_embedding_provider": "cloudflare_workers_ai",
                     "collection": "kubernetes_docs_qwen3_06b",
                     "collection_count": len(chunks),
                     "results_count": len(matches),
