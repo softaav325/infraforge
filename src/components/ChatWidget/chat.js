@@ -148,7 +148,7 @@ export const initChat = () => {
                 addMessage(data.answer, 'bot');
             } else {
                 addMessage(
-                    'Не удалось получить ответ. Попробуйте ещё раз.',
+                    'Could not get a response. Try again.',
                     'bot'
                 );
             }
@@ -156,7 +156,7 @@ export const initChat = () => {
             console.error('InfraForge Chat error:', error);
 
             addMessage(
-                'Не удалось связаться с AI Assistant. Попробуйте позже.',
+                `Error: ${error.message}`,
                 'bot'
             );
         } finally {

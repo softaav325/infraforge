@@ -1,13 +1,7 @@
 
 const API_URL = '/api/chat';
-const REQUEST_TIMEOUT = 60000; // 60 seconds
+const REQUEST_TIMEOUT = 60000;
 
-/**
- * Sends a message to the AI chat backend.
- *
- * @param {string} message
- * @returns {Promise<Object>}
- */
 export async function sendMessage(message) {
     if (typeof message !== 'string' || !message.trim()) {
         throw new Error('Message cannot be empty.');
@@ -15,9 +9,10 @@ export async function sendMessage(message) {
 
     const controller = new AbortController();
 
-    const timeoutId = setTimeout(() => {
-        controller.abort();
-    }, REQUEST_TIMEOUT);
+    const timeoutId = setTimeout(
+        () => controller.abort(),
+        REQUEST_TIMEOUT
+    );
 
     try {
         const response = await fetch(API_URL, {
@@ -35,17 +30,20 @@ export async function sendMessage(message) {
         const data = await response.json().catch(() => null);
 
         if (!response.ok) {
-            const errorMessage =
-                data?.error ||
-                data?.detail ||
-                data?.message ||
-                `Server error (${response.status})`;
+            const details = data?.details || '';
+            const error = data?.error || data?.detail || data?.message;
 
-            throw new Error(errorMessage);
+            throw new Error(
+                [
+                    `HTTP ${response.status}`,
+                    error,
+                    details
+                ].filter(Boolean).join(': ')
+            );
         }
 
         if (!data || typeof data.answer !== 'string') {
-            throw new Error('Invalid response received from AI backend.');
+            throw new Error('Invalid response from /api/chat');
         }
 
         return data;
@@ -53,13 +51,7 @@ export async function sendMessage(message) {
     } catch (error) {
         if (error.name === 'AbortError') {
             throw new Error(
-                'AI response timed out. Please try again.'
-            );
-        }
-
-        if (error instanceof TypeError) {
-            throw new Error(
-                'Unable to connect to the AI service. Check your connection.'
+                'Request timed out after 60 seconds.'
             );
         }
 
