@@ -222,16 +222,26 @@ export default async function handler(
 
     // 4. Retrieve documentation
 
+    const bypassSecret =
+      process.env.VERCEL_PROTECTION_BYPASS;
+
+    const ragHeaders: Record<string, string> = {
+      'Content-Type': 'application/json',
+    };
+
+    if (bypassSecret) {
+      ragHeaders['x-vercel-protection-bypass'] =
+        bypassSecret;
+    }
+
     const ragResponse = await fetch(ragUrl, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: ragHeaders,
       body: JSON.stringify({
         query: message,
         top_k: 5,
       }),
-      signal: AbortSignal.timeout(RAG_TIMEOUT),
+      signal: AbortSignal.timeout(60000),
     });
 
     if (!ragResponse.ok) {
