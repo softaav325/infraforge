@@ -32,7 +32,6 @@ CHUNKS_PATH = Path(
 )
 
 EMBEDDING_MODEL = "alibaba/qwen3-embedding-0.6b"
-
 EMBEDDING_URL = "https://ai-gateway.vercel.sh/v1/embeddings"
 
 QUERY_PREFIX = (
@@ -44,6 +43,7 @@ QUERY_PREFIX = (
 EXPECTED_DIM = 1024
 DEFAULT_TOP_K = 5
 MAX_TOP_K = 20
+
 
 # ============================================================
 # LOAD DATABASE
@@ -78,7 +78,9 @@ def load_database():
             f"got {vectors.shape[1]}"
         )
 
-    # Load JSONL metadata
+    if vectors.shape[0] == 0:
+        raise RuntimeError("Vector database is empty")
+
     chunks = []
 
     with CHUNKS_PATH.open(
@@ -109,17 +111,24 @@ def load_database():
                     f"Missing ID at line {line_number}"
                 )
 
-            if not isinstance(item.get("content"), str):
+            # Original JSONL field is "text", not "content".
+            text = item.get("text")
+
+            if not isinstance(text, str) or not text.strip():
                 raise RuntimeError(
-                    f"Missing content at line {line_number}"
+                    f"Missing text at line {line_number}"
                 )
+
+            # Normalize the field for the RAG API.
+            item["content"] = text
 
             chunks.append(item)
 
     if len(chunks) != vectors.shape[0]:
         raise RuntimeError(
             "Database alignment error: "
-            f"{len(chunks)} chunks vs {vectors.shape[0]} vectors"
+            f"{len(chunks)} chunks vs "
+            f"{vectors.shape[0]} vectors"
         )
 
     return vectors, chunks
@@ -211,7 +220,6 @@ def create_query_embedding(query):
             "Query embedding has zero norm"
         )
 
-    # Explicit normalization for cosine search
     embedding /= norm
 
     return embedding
@@ -227,8 +235,6 @@ def search(query, top_k=DEFAULT_TOP_K):
 
     query_vector = create_query_embedding(query)
 
-    # Matrix is stored as float16.
-    # Convert blocks to float32 for accurate calculations.
     scores = np.empty(
         vectors.shape[0],
         dtype=np.float32
@@ -250,7 +256,6 @@ def search(query, top_k=DEFAULT_TOP_K):
 
         scores[start:end] = block @ query_vector
 
-    # Highest cosine similarity first
     top_indices = np.argsort(
         scores
     )[-top_k:][::-1]
@@ -267,6 +272,9 @@ def search(query, top_k=DEFAULT_TOP_K):
             "id": item["id"],
             "source": item.get("source"),
             "chunk": item.get("chunk"),
+            "title": item.get("title"),
+            "section": item.get("section"),
+            "url": item.get("url"),
             "distance": float(1.0 - similarity),
             "similarity": similarity,
             "content": item["content"]
@@ -326,6 +334,8 @@ class handler(BaseHTTPRequestHandler):
 
         except Exception as exc:
 
+            print("RAG API GET error:", str(exc))
+
             self.send_json(
                 500,
                 {
@@ -351,6 +361,12 @@ class handler(BaseHTTPRequestHandler):
             body = json.loads(
                 self.rfile.read(content_length)
             )
+
+            if not isinstance(body, dict):
+                return self.send_json(
+                    400,
+                    {"error": "JSON object expected"}
+                )
 
             query = str(
                 body.get("query", "")
@@ -399,10 +415,7 @@ class handler(BaseHTTPRequestHandler):
 
         except Exception as exc:
 
-            print(
-                "RAG API error:",
-                str(exc)
-            )
+            print("RAG API POST error:", str(exc))
 
             self.send_json(
                 500,
