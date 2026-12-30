@@ -9,9 +9,14 @@ const NO_ANSWER =
 const OFF_TOPIC =
   'I specialize in Kubernetes. Ask me about Pod, Deployment, or NetworkPolicy. For other questions, my kubelet responds: “That’s not what I was launched for.” 😄';
 
-const MAX_DISTANCE = Number(
-  process.env.RAG_MAX_DISTANCE || 0.40
-);
+const MAX_DISTANCE = Number(process.env.RAG_MAX_DISTANCE || 0.40);
+
+const MAX_MESSAGE_LENGTH = 10000;
+const MAX_CONTEXT_CHARS = 30000;
+const MAX_CHUNK_CHARS = 10000;
+
+const RAG_TIMEOUT = 30000;
+const OPENROUTER_TIMEOUT = 45000;
 
 const SYSTEM_PROMPT = `
 You are a strict Kubernetes documentation RAG assistant.
@@ -81,6 +86,7 @@ function isValidMatch(item: any): item is RagMatch {
     Number.isInteger(item.chunk) &&
     typeof item.distance === 'number' &&
     Number.isFinite(item.distance) &&
+    item.distance >= 0 &&
     typeof item.content === 'string' &&
     item.content.trim().length > 0
   );
@@ -106,19 +112,15 @@ function validateCitations(
   const citationPattern = /\[([^\]#]+)#(\d+)\]/g;
 
   const allowed = new Set(
-    matches.map(
-      (item) => `${item.source}#${item.chunk}`
-    )
+    matches.map(item => `${item.source}#${item.chunk}`)
   );
 
   const citations = [...answer.matchAll(citationPattern)];
 
-  // At least one real citation is mandatory.
   if (citations.length === 0) {
     return false;
   }
 
-  // Every citation must refer to an actual retrieved chunk.
   for (const citation of citations) {
     const reference = `${citation[1]}#${citation[2]}`;
 
@@ -130,10 +132,39 @@ function validateCitations(
   return true;
 }
 
+function buildContext(matches: RagMatch[]): string {
+  let remaining = MAX_CONTEXT_CHARS;
+  const sections: string[] = [];
+
+  for (const item of matches) {
+    if (remaining <= 0) break;
+
+    const content = item.content
+      .trim()
+      .slice(0, MAX_CHUNK_CHARS)
+      .slice(0, remaining);
+
+    if (!content) continue;
+
+    const section = [
+      `[SOURCE ${item.source}#${item.chunk}]`,
+      '',
+      content,
+    ].join('\n');
+
+    sections.push(section);
+    remaining -= section.length;
+  }
+
+  return sections.join('\n\n---\n\n');
+}
+
 export default async function handler(
   req: VercelRequest,
   res: VercelResponse
 ) {
+  res.setHeader('Cache-Control', 'no-store');
+
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
 
@@ -145,9 +176,7 @@ export default async function handler(
   try {
     // 1. Validate request
 
-    const message = String(
-      req.body?.message || ''
-    ).trim();
+    const message = String(req.body?.message || '').trim();
 
     if (!message) {
       return res.status(400).json({
@@ -155,25 +184,27 @@ export default async function handler(
       });
     }
 
-    if (message.length > 10000) {
+    if (message.length > MAX_MESSAGE_LENGTH) {
       return res.status(400).json({
         error: 'Message is too long',
       });
     }
 
-    // 2. Validate OpenRouter configuration
+    // 2. OpenRouter configuration
 
     const apiKey =
       process.env.OPENROUTER_API_KEY ||
       process.env.openrouter_api_key;
 
     if (!apiKey) {
-      throw new Error(
-        'OpenRouter API key is not configured'
-      );
+      console.error('OpenRouter API key is not configured');
+
+      return res.status(500).json({
+        error: 'AI service is not configured',
+      });
     }
 
-    // 3. Determine RAG endpoint
+    // 3. RAG endpoint
 
     const ragUrl =
       process.env.RAG_API_URL ||
@@ -182,9 +213,11 @@ export default async function handler(
         : null);
 
     if (!ragUrl) {
-      throw new Error(
-        'RAG_API_URL or VERCEL_URL is not configured'
-      );
+      console.error('RAG endpoint is not configured');
+
+      return res.status(500).json({
+        error: 'RAG service is not configured',
+      });
     }
 
     // 4. Retrieve documentation
@@ -198,68 +231,65 @@ export default async function handler(
         query: message,
         top_k: 5,
       }),
-      signal: AbortSignal.timeout(60000),
+      signal: AbortSignal.timeout(RAG_TIMEOUT),
     });
 
     if (!ragResponse.ok) {
       const details = await ragResponse.text();
 
-      console.error('RAG API error:', details);
+      console.error('RAG API error:', {
+        status: ragResponse.status,
+        details: details.slice(0, 2000),
+      });
 
-      throw new Error(
-        `RAG request failed with status ${ragResponse.status}`
-      );
+      return res.status(502).json({
+        error: 'Documentation retrieval failed',
+      });
     }
 
     const ragData = await ragResponse.json();
 
     if (!Array.isArray(ragData.matches)) {
-      throw new Error(
-        'Invalid RAG response: matches must be an array'
-      );
+      console.error('Invalid RAG response');
+
+      return res.status(502).json({
+        error: 'Invalid documentation retrieval response',
+      });
     }
 
-    // 5. Validate and filter retrieved chunks
+    // 5. Validate and filter matches
 
     const matches: RagMatch[] = ragData.matches
       .filter(isValidMatch)
-      .filter(
-        (item: RagMatch) =>
-          item.distance <= MAX_DISTANCE
-      );
+      .filter((item: RagMatch) => item.distance <= MAX_DISTANCE);
 
     const retrievalMetadata = {
       matches: matches.length,
-      embedding_model:
-        ragData.embedding_model || null,
+      embedding_model: ragData.embedding_model || null,
       query_embedding_provider:
         ragData.query_embedding_provider || null,
       max_distance: MAX_DISTANCE,
     };
 
-    // 6. Handle empty or irrelevant retrieval
+    // 6. No relevant documentation
 
     if (matches.length === 0) {
       return res.status(200).json(
-        fallbackResponse(
-          NO_ANSWER,
-          MODEL,
-          retrievalMetadata
-        )
+        fallbackResponse(NO_ANSWER, MODEL, retrievalMetadata)
       );
     }
 
-    // 7. Build strictly bounded documentation context
+    // 7. Build bounded context
 
-    const context = matches
-      .map((item) => `
-[SOURCE ${item.source}#${item.chunk}]
+    const context = buildContext(matches);
 
-${item.content}
-`)
-      .join('\n\n---\n\n');
+    if (!context) {
+      return res.status(200).json(
+        fallbackResponse(NO_ANSWER, MODEL, retrievalMetadata)
+      );
+    }
 
-    // 8. Ask the model using ONLY retrieved documentation
+    // 8. OpenRouter generation
 
     const response = await fetch(
       'https://openrouter.ai/api/v1/chat/completions',
@@ -301,38 +331,39 @@ Remember:
             },
           ],
         }),
-        signal: AbortSignal.timeout(90000),
+        signal: AbortSignal.timeout(OPENROUTER_TIMEOUT),
       }
     );
 
-    const data = await response.json();
+    const data = await response.json().catch(() => null);
 
     if (!response.ok) {
-      console.error('OpenRouter error:', data);
+      console.error('OpenRouter API error:', {
+        status: response.status,
+        error: data?.error?.message || 'Unknown error',
+      });
 
-      throw new Error(
-        data.error?.message ||
-        `OpenRouter request failed with status ${response.status}`
-      );
+      return res.status(502).json({
+        error: 'AI generation failed. Please try again.',
+      });
     }
 
-    // 9. Extract generated answer
+    // 9. Extract answer
 
     const answer =
-      data.choices?.[0]?.message?.content?.trim();
+      data?.choices?.[0]?.message?.content?.trim();
 
     if (!answer || typeof answer !== 'string') {
-      throw new Error(
-        'OpenRouter returned an empty answer'
-      );
+      console.error('OpenRouter returned an empty answer');
+
+      return res.status(502).json({
+        error: 'AI returned an empty response',
+      });
     }
 
-    // 10. Accept explicit refusal responses
+    // 10. Explicit refusal responses
 
-    if (
-      answer === NO_ANSWER ||
-      answer === OFF_TOPIC
-    ) {
+    if (answer === NO_ANSWER || answer === OFF_TOPIC) {
       return res.status(200).json({
         answer,
         model: data.model || MODEL,
@@ -341,12 +372,10 @@ Remember:
       });
     }
 
-    // 11. Enforce citation validation
+    // 11. Citation validation
 
     if (!validateCitations(answer, matches)) {
-      console.warn(
-        'Rejected answer: missing or invalid citations'
-      );
+      console.warn('Rejected answer: invalid citations');
 
       return res.status(200).json(
         fallbackResponse(
@@ -357,13 +386,13 @@ Remember:
       );
     }
 
-    // 12. Return grounded answer
+    // 12. Successful response
 
     return res.status(200).json({
       answer,
       model: data.model || MODEL,
 
-      sources: matches.map((item) => ({
+      sources: matches.map(item => ({
         source: item.source,
         chunk: item.chunk,
         distance: item.distance,
@@ -373,14 +402,16 @@ Remember:
     });
 
   } catch (error) {
+    const isTimeout =
+      error instanceof Error &&
+      error.name === 'TimeoutError';
+
     console.error('Chat API error:', error);
 
-    return res.status(500).json({
-      error: 'Failed to generate RAG answer',
-      details:
-        error instanceof Error
-          ? error.message
-          : 'Unknown error',
+    return res.status(isTimeout ? 504 : 500).json({
+      error: isTimeout
+        ? 'AI request timed out. Please try again.'
+        : 'Failed to generate RAG answer',
     });
   }
 }

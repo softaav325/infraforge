@@ -1,3 +1,4 @@
+
 import { sendMessage } from './api.js';
 
 export const initChat = () => {
@@ -9,85 +10,163 @@ export const initChat = () => {
     const inputField = document.getElementById('chat-input-field');
     const sendButton = document.getElementById('chat-send-button');
 
-    if (!widgetButton || !chatWindow) return;
+    if (
+        !widgetButton ||
+        !chatWindow ||
+        !messagesContainer ||
+        !inputForm ||
+        !inputField
+    ) {
+        return;
+    }
 
-    // Toggle chat window visibility
+    // Prevent duplicate event listeners.
+    if (widgetButton.dataset.initialized === 'true') {
+        return;
+    }
+
+    widgetButton.dataset.initialized = 'true';
+
+    let isLoading = false;
+
+    // --------------------------------------------------
+    // CHAT WINDOW
+    // --------------------------------------------------
+
+    const openChat = () => {
+        chatWindow.style.display = 'flex';
+
+        setTimeout(() => {
+            inputField.focus();
+        }, 100);
+    };
+
+    const closeChat = () => {
+        chatWindow.style.display = 'none';
+    };
+
     const toggleChat = () => {
         const isHidden = chatWindow.style.display === 'none';
-        chatWindow.style.display = isHidden ? 'flex' : 'none';
+
+        if (isHidden) {
+            openChat();
+        } else {
+            closeChat();
+        }
     };
 
     widgetButton.addEventListener('click', toggleChat);
-    
-    if (closeButton) {
-        closeButton.addEventListener('click', toggleChat);
-    }
 
-    const addMessage = (text, sender) => {
-        const messageDiv = document.createElement('div');
-        messageDiv.className = `message ${sender}`;
-        messageDiv.textContent = text;
-        messagesContainer.appendChild(messageDiv);
-        
-        // Auto-scroll to bottom
+    closeButton?.addEventListener('click', closeChat);
+
+    // --------------------------------------------------
+    // MESSAGES
+    // --------------------------------------------------
+
+    const scrollToBottom = () => {
         messagesContainer.scrollTo({
             top: messagesContainer.scrollHeight,
             behavior: 'smooth'
         });
     };
 
-    // Loading indicator
-    const setCastingState = (isLoading) => {
-        if (isLoading) {
-            const loadingDiv = document.createElement('div');
-            loadingDiv.className = 'message bot loading';
-            loadingDiv.id = 'chat-loading';
-            loadingDiv.textContent = 'Typing...';
-            messagesContainer.appendChild(loadingDiv);
-            messagesContainer.scrollTop = messagesContainer.scrollHeight;
-            if (sendButton) sendButton.disabled = true;
-            if (inputField) inputField.disabled = true;
-        } else {
-            const loadingDiv = document.getElementById('chat-loading');
-            if (loadingDiv) loadingDiv.remove();
-            if (sendButton) sendButton.disabled = false;
-            if (inputField) inputField.disabled = false;
-        }
+    const addMessage = (text, sender) => {
+        const messageDiv = document.createElement('div');
+
+        messageDiv.className = `message ${sender}`;
+        messageDiv.textContent = text;
+
+        messagesContainer.appendChild(messageDiv);
+
+        scrollToBottom();
+
+        return messageDiv;
     };
 
-    // Handle sending message
-    const handleSend = async (e) => {
-        e.preventDefault();
+    // --------------------------------------------------
+    // LOADING INDICATOR
+    // --------------------------------------------------
+
+    const setLoading = (loading) => {
+        isLoading = loading;
+
+        const existingLoader = document.getElementById('chat-loading');
+
+        if (loading && !existingLoader) {
+            const loadingDiv = document.createElement('div');
+
+            loadingDiv.id = 'chat-loading';
+            loadingDiv.className = 'message bot loading';
+
+            loadingDiv.innerHTML = `
+                <span class="typing-indicator" aria-label="AI is typing">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </span>
+            `;
+
+            messagesContainer.appendChild(loadingDiv);
+
+            scrollToBottom();
+        }
+
+        if (!loading && existingLoader) {
+            existingLoader.remove();
+        }
+
+        if (sendButton) {
+            sendButton.disabled = loading;
+        }
+
+        inputField.disabled = loading;
+    };
+
+    // --------------------------------------------------
+    // SEND MESSAGE
+    // --------------------------------------------------
+
+    const handleSend = async (event) => {
+        event.preventDefault();
+
+        if (isLoading) return;
+
         const text = inputField.value.trim();
+
         if (!text) return;
 
-        // User message
         addMessage(text, 'user');
+
         inputField.value = '';
-        
-        setCastingState(true);
+
+        setLoading(true);
 
         try {
             const data = await sendMessage(text);
-            // Use data.answer, retern backenf (chat.ts)
-            addMessage(data.answer || 'Не удалось получить ответ', 'bot');
+
+            if (data?.answer) {
+                addMessage(data.answer, 'bot');
+            } else {
+                addMessage(
+                    'Не удалось получить ответ. Попробуйте ещё раз.',
+                    'bot'
+                );
+            }
         } catch (error) {
-            addMessage(`Error: ${error.message}`, 'bot');
+            console.error('InfraForge Chat error:', error);
+
+            addMessage(
+                'Не удалось связаться с AI Assistant. Попробуйте позже.',
+                'bot'
+            );
         } finally {
-            setCastingState(false);
+            setLoading(false);
+
+            if (chatWindow.style.display !== 'none') {
+                inputField.focus();
+            }
         }
     };
 
-    if (inputForm) {
-        inputForm.addEventListener('submit', handleSend);
-    }
+    inputForm.addEventListener('submit', handleSend);
 };
-
-// Keep compatibility for static HTML
-if (typeof document !== 'undefined') {
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initChat);
-    } else {
-        initChat();
-    }
-}
