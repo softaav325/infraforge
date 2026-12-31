@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  Mail, 
   Send, 
   ArrowRight, 
   Calendar, 
@@ -16,6 +15,21 @@ import { Section, Container, Card, Button, GradientText, Badge } from './UI';
 const Contact = () => {
   const [formState, setFormState] = useState('idle'); // idle | submitting | success
   const [formData, setFormData] = useState({ name: '', email: '', subject: 'Infrastructure Consultation', message: '' });
+
+  const socials = [
+    { 
+      icon: Github, 
+      label: 'GitHub', 
+      link: 'https://github.com/softaav325/', 
+      hover: 'group-hover:text-white' 
+    },
+    { 
+      icon: Linkedin, 
+      label: 'LinkedIn', 
+      link: 'https://www.linkedin.com/in/aleksei-andreichenko-a68716358', 
+      hover: 'group-hover:text-[#3B9DF0]' 
+    },
+  ];
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -72,29 +86,31 @@ const Contact = () => {
             {/* Social & Booking Matrix */}
             <div className="space-y-6 mb-12">
               <div className="grid grid-cols-2 gap-4">
-                <a href="https://github.com/softaav325/" target="_blank" rel="noopener noreferrer" className="group p-4 glass rounded-premium flex items-center gap-4 hover:border-premium-primary/50 transition-all duration-300">
-                  <div className="p-2 bg-white/5 rounded-lg group-hover:bg-premium-primary/20 transition-colors">
-                    <Github size={20} className="text-gray-400 group-hover:text-white" />
-                  </div>
-                  <span className="text-gray-300 group-hover:text-white font-medium transition-colors">GitHub</span>
-                </a>
-                <a href="https://linkedin.com/in/alexey-andreychenko-a68716358" target="_blank" rel="noopener noreferrer" className="group p-4 glass rounded-premium flex items-center gap-4 hover:border-premium-primary/50 transition-all duration-300">
-                  <div className="p-2 bg-white/5 rounded-lg group-hover:bg-premium-primary/20 transition-colors">
-                    <Linkedin size={20} className="text-gray-400 group-hover:text-white" />
-                  </div>
-                  <span className="text-gray-300 group-hover:text-white font-medium transition-colors">LinkedIn</span>
-                </a>
+                {socials.map(({ icon: Icon, label, link, hover }) => (
+                  <a 
+                    key={label}
+                    href={link} 
+                    target="_blank" 
+                    rel="noopener noreferrer" 
+                    className="group p-4 glass rounded-premium flex items-center gap-4 hover:border-premium-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-premium-primary/60 transition-all duration-300"
+                  >
+                    <div className="p-2 bg-white/5 rounded-lg group-hover:bg-premium-primary/20 transition-colors">
+                      <Icon size={20} strokeWidth={1.75} className={`text-gray-400 ${hover} transition-colors`} />
+                    </div>
+                    <span className="text-gray-300 group-hover:text-white font-medium transition-colors">{label}</span>
+                  </a>
+                ))}
               </div>
               
               <a href="https://calendly.com" target="_blank" rel="noopener noreferrer" 
-                className="group p-4 glass rounded-premium flex items-center justify-between hover:border-premium-primary/50 transition-all duration-300">
+                className="group p-4 glass rounded-premium flex items-center justify-between hover:border-premium-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-premium-primary/60 transition-all duration-300">
                 <div className="flex items-center gap-4">
                   <div className="p-2 bg-white/5 rounded-lg group-hover:bg-premium-primary/20 transition-colors text-gray-400 group-hover:text-white">
-                    <Calendar size={20} />
+                    <Calendar size={20} strokeWidth={1.75} />
                   </div>
                   <span className="text-gray-300 group-hover:text-white font-medium transition-colors">Schedule a Strategy Call</span>
                 </div>
-                <ArrowRight size={18} className="text-gray-500 group-hover:text-white group-hover:translate-x-1 transition-all" />
+                <ArrowRight size={18} strokeWidth={1.75} className="text-gray-500 group-hover:text-white group-hover:translate-x-1 transition-all" />
               </a>
             </div>
           </motion.div>
@@ -122,7 +138,7 @@ const Contact = () => {
                       animate={{ scale: 1 }} 
                       className="w-16 h-16 bg-premium-primary/20 rounded-full flex items-center justify-center text-premium-primary mb-4"
                     >
-                      <CheckCircle2 size={32} />
+                      <CheckCircle2 size={32} strokeWidth={1.75} />
                     </motion.div>
                     <h3 className="text-2xl font-bold text-white mb-2">Message Received!</h3>
                     <p className="text-gray-400">I'll get back to you within 24-48 hours.</p>
@@ -169,7 +185,7 @@ const Contact = () => {
                       <option className="bg-premium-black">Other</option>
                     </select>
                     <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">
-                      <ArrowRight size={16} className="rotate-90" />
+                      <ArrowRight size={16} strokeWidth={1.75} className="rotate-90" />
                     </div>
                   </div>
                 </div>
@@ -192,13 +208,13 @@ const Contact = () => {
                 >
                   {formState === 'submitting' ? (
                     <>
-                      <Loader2 size={18} className="animate-spin" />
+                      <Loader2 size={18} strokeWidth={1.75} className="animate-spin" />
                       Processing...
                     </>
                   ) : (
                     <>
                       Send Message
-                      <Send size={18} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+                      <Send size={18} strokeWidth={1.75} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
                     </>
                   )}
                 </Button>

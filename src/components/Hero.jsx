@@ -27,6 +27,27 @@ const Hero = () => {
     }
   });
 
+  const socials = [
+    { 
+      icon: Github, 
+      link: "https://github.com/softaav325/", 
+      label: "GitHub", 
+      hover: "hover:text-white" 
+    },
+    { 
+      icon: Linkedin, 
+      link: "https://www.linkedin.com/in/aleksei-andreichenko-a68716358", 
+      label: "LinkedIn", 
+      hover: "hover:text-[#3B9DF0]" 
+    },
+    { 
+      icon: Send, 
+      link: "https://t.me/AlexeyV2023", 
+      label: "Telegram", 
+      hover: "hover:text-[#2AABEE]" 
+    },
+  ];
+
   return (
     <Section className="relative min-h-screen flex items-center justify-center overflow-hidden py-0">
       {/* CINEMATIC BACKGROUND LAYER */}
@@ -102,36 +123,32 @@ const Hero = () => {
           className="flex flex-wrap justify-center gap-6 mb-24"
         >
           <Button variant="primary" className="px-10 py-4 text-lg group flex items-center gap-3 shadow-premium-primary/40">
-            <Calendar size={20} />
+            <Calendar size={20} strokeWidth={1.75} />
             Strategy Call
           </Button>
           <Button variant="secondary" className="px-10 py-4 text-lg group flex items-center gap-3 backdrop-blur-xl">
             View Portfolio
-            <ExternalLink size={20} className="group-hover:translate-x-1 transition-transform" />
+            <ExternalLink size={20} strokeWidth={1.75} className="group-hover:translate-x-1 transition-transform" />
           </Button>
         </motion.div>
 
-        {/* SOCIALS - Minimalist */}
+        {/* SOCIALS - Minimalist, monochrome default + brand hover */}
         <motion.div 
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.6 }}
           className="flex justify-center gap-8 mb-20"
         >
-            {[
-              { icon: <Github size={20} />, link: "https://github.com/softaav325/", label: "GitHub" },
-              { icon: <Linkedin size={20} />, link: "https://linkedin.com/in/alexey-andreychenko-a68716358/", label: "LinkedIn" },
-              { icon: <Send size={20} />, link: "https://t.me/AlexeyV2023", label: "Telegram" },
-            ].map((social, i) => (
+          {socials.map(({ icon: Icon, link, label, hover }) => (
             <a 
-              key={i} 
-              href={social.link} 
+              key={label} 
+              href={link} 
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={social.label}
-              className="p-3 rounded-full glass border border-white/10 text-gray-400 hover:text-white hover:border-premium-primary/50 hover:bg-white/5 transition-all duration-300"
+              aria-label={label}
+              className={`p-3 rounded-full glass border border-white/10 text-gray-400 ${hover} hover:border-premium-primary/50 hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-premium-primary/60 transition-all duration-300`}
             >
-              {social.icon}
+              <Icon size={20} strokeWidth={1.75} />
             </a>
           ))}
         </motion.div>
@@ -145,7 +162,7 @@ const Hero = () => {
           >
             <div className="flex items-center gap-4">
               <div className="p-2.5 bg-premium-primary/20 rounded-lg text-premium-primary border border-premium-primary/30 shadow-lg shadow-premium-primary/20">
-                <Cpu size={24} />
+                <Cpu size={24} strokeWidth={1.75} />
               </div>
               <div className="text-left">
                 <div className="text-xs text-gray-500 uppercase font-bold tracking-tighter">Compute</div>
@@ -161,7 +178,7 @@ const Hero = () => {
           >
             <div className="flex items-center gap-4">
               <div className="p-2.5 bg-premium-secondary/20 rounded-lg text-premium-secondary border border-premium-secondary/30 shadow-lg shadow-premium-secondary/20">
-                <Server size={24} />
+                <Server size={24} strokeWidth={1.75} />
               </div>
               <div className="text-left">
                 <div className="text-xs text-gray-500 uppercase font-bold tracking-tighter">Orchestration</div>
@@ -177,7 +194,7 @@ const Hero = () => {
           >
             <div className="flex items-center gap-4">
               <div className="p-2.5 bg-blue-500/20 rounded-lg text-blue-400 border border-blue-500/30 shadow-lg shadow-blue-500/20">
-                <Layers size={24} />
+                <Layers size={24} strokeWidth={1.75} />
               </div>
               <div className="text-left">
                 <div className="text-xs text-gray-500 uppercase font-bold tracking-tighter">Inference</div>
@@ -193,7 +210,7 @@ const Hero = () => {
           >
             <div className="flex items-center gap-4">
               <div className="p-2.5 bg-emerald-500/20 rounded-lg text-emerald-400 border border-emerald-500/30 shadow-lg shadow-emerald-500/20">
-                <Shield size={24} />
+                <Shield size={24} strokeWidth={1.75} />
               </div>
               <div className="text-left">
                 <div className="text-xs text-gray-500 uppercase font-bold tracking-tighter">Compliance</div>
@@ -208,7 +225,7 @@ const Hero = () => {
             className="absolute top-1/4 right-1/3 hidden lg:flex p-3 glass rounded-full border-white/5"
           >
             <div className="flex items-center gap-2 px-2">
-              <Zap size={14} className="text-yellow-400" />
+              <Zap size={14} strokeWidth={1.75} className="text-yellow-400" />
               <span className="text-[10px] font-bold text-white uppercase">Low Latency</span>
             </div>
           </motion.div>
@@ -217,7 +234,7 @@ const Hero = () => {
             className="absolute bottom-1/3 left-1/4 hidden lg:flex p-3 glass rounded-full border-white/5"
           >
             <div className="flex items-center gap-2 px-2">
-              <Activity size={14} className="text-premium-primary" />
+              <Activity size={14} strokeWidth={1.75} className="text-premium-primary" />
               <span className="text-[10px] font-bold text-white uppercase">High Throughput</span>
             </div>
           </motion.div>
@@ -231,11 +248,11 @@ const Hero = () => {
           className="mt-20 pt-12 border-t border-white/5 flex flex-col items-center"
         >
           <p className="text-xs uppercase tracking-[0.3em] text-gray-500 mb-10 font-bold">Industry Standard Ecosystem</p>
-          <div className="flex flex-wrap justify-center gap-x-12 gap-y-8 opacity-40 grayscale contrast-125">
-             <div className="text-2xl font-black text-white tracking-tighter italic hover:opacity-100 transition-opacity cursor-default">NVIDIA</div>
-             <div className="text-2xl font-black text-white tracking-tighter italic hover:opacity-100 transition-opacity cursor-default">KUBERNETES</div>
-             <div className="text-2xl font-black text-white tracking-tighter italic hover:opacity-100 transition-opacity cursor-default">PYTORCH</div>
-             <div className="text-2xl font-black text-white tracking-tighter italic hover:opacity-100 transition-opacity cursor-default">TERRAFORM</div>
+          <div className="flex flex-wrap justify-center gap-x-12 gap-y-8 grayscale contrast-125">
+             <div className="text-2xl font-black text-white tracking-tighter italic opacity-40 hover:opacity-100 transition-opacity duration-300 cursor-default">NVIDIA</div>
+             <div className="text-2xl font-black text-white tracking-tighter italic opacity-40 hover:opacity-100 transition-opacity duration-300 cursor-default">KUBERNETES</div>
+             <div className="text-2xl font-black text-white tracking-tighter italic opacity-40 hover:opacity-100 transition-opacity duration-300 cursor-default">PYTORCH</div>
+             <div className="text-2xl font-black text-white tracking-tighter italic opacity-40 hover:opacity-100 transition-opacity duration-300 cursor-default">TERRAFORM</div>
           </div>
         </motion.div>
       </Container>
