@@ -5,10 +5,9 @@ import {
   ArrowRight, 
   Calendar, 
   CheckCircle2,
-  Loader2,
-  Github,
-  Linkedin
+  Loader2
 } from 'lucide-react';
+import { SiGithub, SiLinkedin } from 'react-icons/si';
 
 import { Section, Container, Card, Button, GradientText, Badge } from './UI';
 
@@ -18,16 +17,18 @@ const Contact = () => {
 
   const socials = [
     { 
-      icon: Github, 
+      icon: SiGithub, 
       label: 'GitHub', 
       link: 'https://github.com/softaav325/', 
-      hover: 'group-hover:text-white' 
+      color: 'text-white',
+      hover: 'group-hover:text-white'
     },
     { 
-      icon: Linkedin, 
+      icon: SiLinkedin, 
       label: 'LinkedIn', 
       link: 'https://www.linkedin.com/in/aleksei-andreichenko-a68716358', 
-      hover: 'group-hover:text-[#3B9DF0]' 
+      color: 'text-[#0A66C2]',
+      hover: 'group-hover:text-[#3B9DF0]'
     },
   ];
 
@@ -86,7 +87,7 @@ const Contact = () => {
             {/* Social & Booking Matrix */}
             <div className="space-y-6 mb-12">
               <div className="grid grid-cols-2 gap-4">
-                {socials.map(({ icon: Icon, label, link, hover }) => (
+                {socials.map(({ icon: Icon, label, link, color, hover }) => (
                   <a 
                     key={label}
                     href={link} 
@@ -95,7 +96,7 @@ const Contact = () => {
                     className="group p-4 glass rounded-premium flex items-center gap-4 hover:border-premium-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-premium-primary/60 transition-all duration-300"
                   >
                     <div className="p-2 bg-white/5 rounded-lg group-hover:bg-premium-primary/20 transition-colors">
-                      <Icon size={20} strokeWidth={1.75} className={`text-gray-400 ${hover} transition-colors`} />
+                      <Icon size={20} className={`${color} ${hover} transition-colors`} />
                     </div>
                     <span className="text-gray-300 group-hover:text-white font-medium transition-colors">{label}</span>
                   </a>

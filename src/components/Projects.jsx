@@ -5,9 +5,12 @@ import {
   Activity, 
   BarChart3, 
   Cpu,
-  Github
+  ShieldCheck,
+  TrendingDown,
+  ExternalLink
 } from 'lucide-react';
-import { Section, Container, Card, Badge, GradientText, Button } from './UI';
+import { SiGithub } from 'react-icons/si';
+import { Section, Container, Card, Badge, GradientText } from './UI';
 
 const Projects = () => {
   const projects = [
@@ -16,56 +19,64 @@ const Projects = () => {
       impact: 'Reduced inference latency by 40% and lowered compute costs by $12k/mo for a Series B AI startup.',
       highlights: ['Custom vLLM integration', 'Dynamic batching orchestration', 'Multi-node H100 cluster management'],
       metrics: [
-        { label: 'Latency', value: '-40%', icon: <Zap size={14} /> },
-        { label: 'Cost', value: '-25%', icon: <span>📈</span> },
-        { label: 'Throughput', value: '2.5x', icon: <Activity size={14} /> },
+        { label: 'Latency', value: '-40%', icon: <Zap size={14} strokeWidth={1.75} /> },
+        { label: 'Cost', value: '-25%', icon: <TrendingDown size={14} strokeWidth={1.75} /> },
+        { label: 'Throughput', value: '2.5x', icon: <Activity size={14} strokeWidth={1.75} /> },
       ],
       stack: ['Python', 'CUDA', 'vLLM', 'Kubernetes', 'Prometheus'],
       scale: '512 GPU Nodes',
       color: 'from-premium-primary to-premium-secondary',
       size: 'large',
+      github: 'https://github.com/softaav325/',
+      demo: '#',
     },
     {
       title: 'KubeAuto Predictive Scaler',
       impact: 'Implemented zero-downtime scaling for a fintech platform handling 50k+ requests per second.',
       highlights: ['ML-based load prediction', 'Custom K8S Horizontal Pod Autoscaler', 'Cross-region traffic shifting'],
       metrics: [
-        { label: 'SLA', value: '99.99%', icon: <span>🛡️</span> },
-        { label: 'Cold Start', value: '↓ 2s', icon: <Zap size={14} /> },
-        { label: 'Efficiency', value: '+30%', icon: <BarChart3 size={14} /> },
+        { label: 'SLA', value: '99.99%', icon: <ShieldCheck size={14} strokeWidth={1.75} /> },
+        { label: 'Cold Start', value: '↓ 2s', icon: <Zap size={14} strokeWidth={1.75} /> },
+        { label: 'Efficiency', value: '+30%', icon: <BarChart3 size={14} strokeWidth={1.75} /> },
       ],
       stack: ['Go', 'Terraform', 'Prometheus', 'AWS EKS', 'gRPC'],
       scale: '1,200+ Pods',
       color: 'from-blue-600 to-indigo-400',
       size: 'small',
+      github: 'https://github.com/softaav325/',
+      demo: '#',
     },
     {
       title: 'SovereignAI Enterprise Stack',
       impact: 'Deployed a fully air-gapped private LLM infrastructure for a healthcare provider to ensure HIPAA compliance.',
       highlights: ['Air-gapped environment design', 'Quantized Llama-3 deployment', 'Hardware-level security isolation'],
       metrics: [
-        { label: 'Compliance', value: '100%', icon: <span>🛡️</span> },
-        { label: 'Privacy', value: 'Full', icon: <span>🛡️</span> },
-        { label: 'Inference', value: 'Local', icon: <Cpu size={14} /> },
+        { label: 'Compliance', value: '100%', icon: <ShieldCheck size={14} strokeWidth={1.75} /> },
+        { label: 'Privacy', value: 'Full', icon: <ShieldCheck size={14} strokeWidth={1.75} /> },
+        { label: 'Inference', value: 'Local', icon: <Cpu size={14} strokeWidth={1.75} /> },
       ],
       stack: ['Llama.cpp', 'PyTorch', 'Ubuntu Server', 'NVIDIA Triton'],
       scale: 'On-Prem DataCenter',
       color: 'from-emerald-600 to-teal-400',
       size: 'small',
+      github: 'https://github.com/softaav325/',
+      demo: '#',
     },
     {
       title: 'NeuralWatch Observability Suite',
       impact: 'Created a real-time monitoring system for LLM hallucinations and token drift in production.',
       highlights: ['Real-time embedding drift detection', 'Automated alert pipelines', 'Custom Grafana dashboards for AI metrics'],
       metrics: [
-        { label: 'Detection', value: 'Real-time', icon: <Activity size={14} /> },
-        { label: 'Accuracy', value: '94%', icon: <BarChart3 size={14} /> },
-        { label: 'MTTD', value: '↓ 80%', icon: <Zap size={14} /> },
+        { label: 'Detection', value: 'Real-time', icon: <Activity size={14} strokeWidth={1.75} /> },
+        { label: 'Accuracy', value: '94%', icon: <BarChart3 size={14} strokeWidth={1.75} /> },
+        { label: 'MTTD', value: '↓ 80%', icon: <Zap size={14} strokeWidth={1.75} /> },
       ],
       stack: ['TypeScript', 'ClickHouse', 'Grafana', 'Python', 'React'],
       scale: '10M+ Tokens/Day',
       color: 'from-orange-500 to-pink-500',
       size: 'large',
+      github: 'https://github.com/softaav325/',
+      demo: '#',
     },
   ];
 
@@ -105,7 +116,7 @@ const Projects = () => {
         <div className="grid grid-cols-1 md:grid-cols-6 gap-6 auto-rows-[auto]">
           {projects.map((project, index) => (
             <motion.div 
-              key={index}
+              key={project.title}
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -124,11 +135,24 @@ const Projects = () => {
                       {project.title}
                     </h3>
                     <div className="flex gap-3 shrink-0">
-                      <a href="#" className="text-gray-400 hover:text-white transition-colors p-2 rounded-lg bg-white/5" aria-label="GitHub">
-                        <Github size={16} />
+                      <a 
+                        href={project.github} 
+                        target="_blank" 
+                        rel="noopener noreferrer" 
+                        aria-label={`${project.title} on GitHub`}
+                        title="GitHub"
+                        className="text-gray-400 hover:text-white transition-colors p-2 rounded-lg bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-premium-primary/60"
+                      >
+                        <SiGithub size={16} />
                       </a>
-                      <a href="#" className="text-gray-400 hover:text-white transition-colors p-2 rounded-lg bg-white/5" aria-label="Demo">
-                        <span className="text-[10px] font-bold uppercase tracking-wider">Demo</span>
+                      <a 
+                        href={project.demo} 
+                        aria-label={`${project.title} live demo`}
+                        title="Demo"
+                        className="flex items-center gap-1.5 text-gray-400 hover:text-white transition-colors px-2.5 py-2 rounded-lg bg-white/5 text-[10px] font-bold uppercase tracking-wider focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-premium-primary/60"
+                      >
+                        Demo
+                        <ExternalLink size={12} strokeWidth={1.75} />
                       </a>
                     </div>
                   </div>

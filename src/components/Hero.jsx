@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Calendar, ExternalLink, Cpu, Server, Layers, Shield, Zap, Activity, Github, Linkedin, Send } from 'lucide-react';
+import { Calendar, ExternalLink, Cpu, Server, Layers, Shield, Zap, Activity } from 'lucide-react';
+import { SiGithub, SiLinkedin, SiTelegram } from 'react-icons/si';
 import { Button, Container, Section, GradientText, AnimatedGridBackground, Badge } from './UI';
 
 const Hero = () => {
@@ -29,24 +30,28 @@ const Hero = () => {
 
   const socials = [
     { 
-      icon: Github, 
+      icon: SiGithub, 
       link: "https://github.com/softaav325/", 
       label: "GitHub", 
-      hover: "hover:text-white" 
+      color: "text-white" 
     },
     { 
-      icon: Linkedin, 
+      icon: SiLinkedin, 
       link: "https://www.linkedin.com/in/aleksei-andreichenko-a68716358", 
       label: "LinkedIn", 
-      hover: "hover:text-[#3B9DF0]" 
+      color: "text-[#0A66C2]" 
     },
     { 
-      icon: Send, 
+      icon: SiTelegram, 
       link: "https://t.me/AlexeyV2023", 
       label: "Telegram", 
-      hover: "hover:text-[#2AABEE]" 
+      color: "text-[#2AABEE]" 
     },
   ];
+
+  const scrollTo = (id) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  };
 
   return (
     <Section className="relative min-h-screen flex items-center justify-center overflow-hidden py-0">
@@ -122,33 +127,42 @@ const Hero = () => {
           transition={{ delay: 0.3 }}
           className="flex flex-wrap justify-center gap-6 mb-24"
         >
-          <Button variant="primary" className="px-10 py-4 text-lg group flex items-center gap-3 shadow-premium-primary/40">
+          <Button 
+            variant="primary" 
+            onClick={() => scrollTo('contact')}
+            className="px-10 py-4 text-lg group flex items-center gap-3 shadow-premium-primary/40"
+          >
             <Calendar size={20} strokeWidth={1.75} />
             Strategy Call
           </Button>
-          <Button variant="secondary" className="px-10 py-4 text-lg group flex items-center gap-3 backdrop-blur-xl">
+          <Button 
+            variant="secondary" 
+            onClick={() => scrollTo('projects')}
+            className="px-10 py-4 text-lg group flex items-center gap-3 backdrop-blur-xl"
+          >
             View Portfolio
             <ExternalLink size={20} strokeWidth={1.75} className="group-hover:translate-x-1 transition-transform" />
           </Button>
         </motion.div>
 
-        {/* SOCIALS - Minimalist, monochrome default + brand hover */}
+        {/* SOCIALS - Official brand marks, brand colors at rest */}
         <motion.div 
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.6 }}
           className="flex justify-center gap-8 mb-20"
         >
-          {socials.map(({ icon: Icon, link, label, hover }) => (
+          {socials.map(({ icon: Icon, link, label, color }) => (
             <a 
               key={label} 
               href={link} 
               target="_blank"
               rel="noopener noreferrer"
               aria-label={label}
-              className={`p-3 rounded-full glass border border-white/10 text-gray-400 ${hover} hover:border-premium-primary/50 hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-premium-primary/60 transition-all duration-300`}
+              title={label}
+              className={`p-3 rounded-full glass border border-white/10 ${color} hover:border-premium-primary/50 hover:bg-white/5 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-premium-primary/60 transition-all duration-300`}
             >
-              <Icon size={20} strokeWidth={1.75} />
+              <Icon size={20} />
             </a>
           ))}
         </motion.div>
