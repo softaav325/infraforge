@@ -6,7 +6,9 @@ import {
   ArrowRight, 
   Calendar, 
   CheckCircle2,
-  Loader2
+  Loader2,
+  Github,
+  Linkedin
 } from 'lucide-react';
 
 import { Section, Container, Card, Button, GradientText, Badge } from './UI';
@@ -72,13 +74,13 @@ const Contact = () => {
               <div className="grid grid-cols-2 gap-4">
                 <a href="https://github.com/softaav325/" target="_blank" rel="noopener noreferrer" className="group p-4 glass rounded-premium flex items-center gap-4 hover:border-premium-primary/50 transition-all duration-300">
                   <div className="p-2 bg-white/5 rounded-lg group-hover:bg-premium-primary/20 transition-colors">
-                    <span className="text-gray-400 group-hover:text-white">🐙</span>
+                    <Github size={20} className="text-gray-400 group-hover:text-white" />
                   </div>
                   <span className="text-gray-300 group-hover:text-white font-medium transition-colors">GitHub</span>
                 </a>
                 <a href="https://linkedin.com/in/alexey-andreychenko-a68716358" target="_blank" rel="noopener noreferrer" className="group p-4 glass rounded-premium flex items-center gap-4 hover:border-premium-primary/50 transition-all duration-300">
                   <div className="p-2 bg-white/5 rounded-lg group-hover:bg-premium-primary/20 transition-colors">
-                    <span className="text-gray-400 group-hover:text-white">💼</span>
+                    <Linkedin size={20} className="text-gray-400 group-hover:text-white" />
                   </div>
                   <span className="text-gray-300 group-hover:text-white font-medium transition-colors">LinkedIn</span>
                 </a>

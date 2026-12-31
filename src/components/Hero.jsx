@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Calendar, ExternalLink, Cpu, Server, Layers, Shield, Zap, Activity } from 'lucide-react';
+import { Calendar, ExternalLink, Cpu, Server, Layers, Shield, Zap, Activity, Github, Linkedin, Send } from 'lucide-react';
 import { Button, Container, Section, GradientText, AnimatedGridBackground, Badge } from './UI';
 
 const Hero = () => {
@@ -119,13 +119,16 @@ const Hero = () => {
           className="flex justify-center gap-8 mb-20"
         >
             {[
-              { icon: <span className="text-xl">GitHub</span>, link: "https://github.com/softaav325/" },
-              { icon: <span className="text-xl">LinkedIn</span>, link: "https://linkedin.com/in/alexey-andreychenko-a68716358/" },
-              { icon: <span className="text-xl">✈️</span>, link: "https://t.me/AlexeyV2023" },
+              { icon: <Github size={20} />, link: "https://github.com/softaav325/", label: "GitHub" },
+              { icon: <Linkedin size={20} />, link: "https://linkedin.com/in/alexey-andreychenko-a68716358/", label: "LinkedIn" },
+              { icon: <Send size={20} />, link: "https://t.me/AlexeyV2023", label: "Telegram" },
             ].map((social, i) => (
             <a 
               key={i} 
               href={social.link} 
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={social.label}
               className="p-3 rounded-full glass border border-white/10 text-gray-400 hover:text-white hover:border-premium-primary/50 hover:bg-white/5 transition-all duration-300"
             >
               {social.icon}

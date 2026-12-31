@@ -4,7 +4,8 @@ import {
   Zap, 
   Activity, 
   BarChart3, 
-  Cpu 
+  Cpu,
+  Github
 } from 'lucide-react';
 import { Section, Container, Card, Badge, GradientText, Button } from './UI';
 
@@ -123,8 +124,12 @@ const Projects = () => {
                       {project.title}
                     </h3>
                     <div className="flex gap-3 shrink-0">
-                      <a href="#" className="text-gray-400 hover:text-white transition-colors p-2 rounded-lg bg-white/5 text-xs">GitHub</a>
-                      <a href="#" className="text-gray-400 hover:text-white transition-colors p-2 rounded-lg bg-white/5 text-xs">Demo</a>
+                      <a href="#" className="text-gray-400 hover:text-white transition-colors p-2 rounded-lg bg-white/5" aria-label="GitHub">
+                        <Github size={16} />
+                      </a>
+                      <a href="#" className="text-gray-400 hover:text-white transition-colors p-2 rounded-lg bg-white/5" aria-label="Demo">
+                        <span className="text-[10px] font-bold uppercase tracking-wider">Demo</span>
+                      </a>
                     </div>
                   </div>
 
