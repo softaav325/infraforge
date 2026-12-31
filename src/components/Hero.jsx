@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Calendar, ExternalLink, Cpu, Server, Layers, Shield, Zap, Activity } from 'lucide-react';
-import { SiGithub, SiLinkedin, SiTelegram } from 'react-icons/si';
+import { FaGithub, FaLinkedin, FaTelegram } from 'react-icons/fa6';
 import { Button, Container, Section, GradientText, AnimatedGridBackground, Badge } from './UI';
 
 const Hero = () => {
@@ -30,19 +30,19 @@ const Hero = () => {
 
   const socials = [
     { 
-      icon: SiGithub, 
+      icon: FaGithub, 
       link: "https://github.com/softaav325/", 
       label: "GitHub", 
       color: "text-white" 
     },
     { 
-      icon: SiLinkedin, 
+      icon: FaLinkedin, 
       link: "https://www.linkedin.com/in/aleksei-andreichenko-a68716358", 
       label: "LinkedIn", 
       color: "text-[#0A66C2]" 
     },
     { 
-      icon: SiTelegram, 
+      icon: FaTelegram, 
       link: "https://t.me/AlexeyV2023", 
       label: "Telegram", 
       color: "text-[#2AABEE]" 
@@ -145,7 +145,7 @@ const Hero = () => {
           </Button>
         </motion.div>
 
-        {/* SOCIALS - Official brand marks, brand colors at rest */}
+        {/* SOCIALS - Official brand marks (Font Awesome 6 brands) */}
         <motion.div 
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}

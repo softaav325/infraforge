@@ -9,7 +9,7 @@ import {
   TrendingDown,
   ExternalLink
 } from 'lucide-react';
-import { SiGithub } from 'react-icons/si';
+import { FaGithub } from 'react-icons/fa6';
 import { Section, Container, Card, Badge, GradientText } from './UI';
 
 const Projects = () => {
@@ -143,7 +143,7 @@ const Projects = () => {
                         title="GitHub"
                         className="text-gray-400 hover:text-white transition-colors p-2 rounded-lg bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-premium-primary/60"
                       >
-                        <SiGithub size={16} />
+                        <FaGithub size={16} />
                       </a>
                       <a 
                         href={project.demo} 

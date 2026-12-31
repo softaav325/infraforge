@@ -7,7 +7,7 @@ import {
   CheckCircle2,
   Loader2
 } from 'lucide-react';
-import { SiGithub, SiLinkedin } from 'react-icons/si';
+import { FaGithub, FaLinkedin } from 'react-icons/fa6';
 
 import { Section, Container, Card, Button, GradientText, Badge } from './UI';
 
@@ -17,14 +17,14 @@ const Contact = () => {
 
   const socials = [
     { 
-      icon: SiGithub, 
+      icon: FaGithub, 
       label: 'GitHub', 
       link: 'https://github.com/softaav325/', 
       color: 'text-white',
       hover: 'group-hover:text-white'
     },
     { 
-      icon: SiLinkedin, 
+      icon: FaLinkedin, 
       label: 'LinkedIn', 
       link: 'https://www.linkedin.com/in/aleksei-andreichenko-a68716358', 
       color: 'text-[#0A66C2]',
